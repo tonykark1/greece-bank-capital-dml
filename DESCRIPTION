@@ -1,0 +1,8 @@
+Package: GreeceDMLResearch
+Title: Exploratory Greek Bank Capital and Macroeconomic Time Series
+Version: 0.1.0
+Authors@R: person("tonykark1", role = c("aut", "cre"))
+Description: Reproducible R research compendium implementing a Greek adaptation of reverse cross-fitting and local projections.
+License: MIT
+Imports: glmnet, jsonlite, renv
+Encoding: UTF-8

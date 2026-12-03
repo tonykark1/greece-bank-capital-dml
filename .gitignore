@@ -1,0 +1,9 @@
+.library/
+.Rhistory
+.RData
+.Ruserdata
+renv/library/
+renv/staging/
+data/raw/*.partial
+results/tuning_profiles.csv
+*.log

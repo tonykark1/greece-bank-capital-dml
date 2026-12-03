@@ -1,0 +1,56 @@
+{
+  "images": [
+    {
+      "alt": "An exact symmetric accounting decomposition attributes quarterly ratio changes to capital and risk-exposure components, using independently reported levels.",
+      "loaded": true,
+      "embedded": true
+    },
+    {
+      "alt": "Associations with +50 bp in the Tier 1 ratio. Shading shows approximate pointwise intervals. Missing DML horizons are infeasible under the fixed sample rules.",
+      "loaded": true,
+      "embedded": true
+    },
+    {
+      "alt": "GDP specification comparisons. Extreme estimates are retained. Forward CF has fewer evaluation dates; random CF is deliberately unpurged.",
+      "loaded": true,
+      "embedded": true
+    },
+    {
+      "alt": "Observed capital-ratio changes versus held-out predictions in the main h=0 GDP model. Large prediction errors reveal extrapolation risk.",
+      "loaded": true,
+      "embedded": true
+    },
+    {
+      "alt": "Error bars represent Monte Carlo uncertainty (\u00c2\u00b11.96 MC standard errors). Dashed lines show zero bias and 95% nominal coverage.",
+      "loaded": true,
+      "embedded": true
+    },
+    {
+      "alt": "Sample efficiency is the share of observations used for evaluation, not the total number ever used in nuisance training. Forward CF sacrifices early evaluation observations.",
+      "loaded": true,
+      "embedded": true
+    }
+  ],
+  "desktopOverflow": false,
+  "errors": [],
+  "mobileOverflow": false,
+  "title": "Greek bank capital: R research report",
+  "headings": [
+    "Greek bank capital and the economy: what the data can tell us",
+    "Why does bank capital matter?",
+    "What did we study?",
+    "What did the data show?",
+    "How much confidence should we place in this?",
+    "What did the simulations add?",
+    "What follows for policy?",
+    "Data and accounting checks",
+    "Methodology",
+    "Main estimates",
+    "Robustness and interpretation",
+    "Pre-treatment placebo",
+    "Monte Carlo comparison",
+    "Validation and reproduction",
+    "Independent clean-session rerun"
+  ],
+  "passed": true
+}

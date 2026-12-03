@@ -1,0 +1,16 @@
+"test","passed","detail","seconds"
+"calendar lags retain missing quarters",TRUE,"passed",0
+"quarter mapping preserves year transition",TRUE,"passed",0
+"fold partition and balance",TRUE,"passed",0.0300000000000011
+"outer information windows and inner validation are disjoint",TRUE,"passed",0.019999999999996
+"forward uses only earlier complete information",TRUE,"passed",0
+"reverse side preserves original lagged features",TRUE,"passed",0
+"held-out outcome and treatment cannot change nuisance predictions",TRUE,"passed",0.690000000000005
+"Goldilocks local criterion and deterministic tie rule",TRUE,"passed",0
+"orthogonal score has second-order nuisance perturbation",TRUE,"passed",0.00999999999999801
+"HAC agrees with independently assembled Bartlett matrix",TRUE,"passed",0.00999999999999801
+"pooled and fold scores solve their normal equations",TRUE,"passed",0.00999999999999801
+"seeded simulation and full estimate reproduce",TRUE,"passed",0.0700000000000003
+"published capital ratio matches independently observed levels",TRUE,"passed",0
+"COVID exclusion removes whole information windows",TRUE,"passed",0.0200000000000031
+"infeasible folds are reported, never silently skipped in RCF",TRUE,"passed",0

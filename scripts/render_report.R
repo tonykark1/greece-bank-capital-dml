@@ -1,0 +1,8 @@
+source('scripts/bootstrap.R')
+for(file in c('sources','data','dml','diagnostics','report'))source(paste0('R/',file,'.R'))
+registry<-ensure_sources();d<-build_data()
+e<-read.csv('results/estimates.csv');s<-read.csv('results/simulation_summary.csv')
+build_diagnostics(d,e);checks<-build_checks(d,e,s)
+render_report(d,e,s,checks)
+save_provenance(registry)
+cat('Report rendered from stored computed results.\n')

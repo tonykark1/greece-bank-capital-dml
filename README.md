@@ -1,0 +1,70 @@
+# Greek bank capital and the economy: an exploratory R application
+
+This self-contained R research project applies time-series Double Machine Learning to official Greek data. It includes RCF/Goldilocks and RMSE tuning, blocked, forward and neighbor-deletion comparisons, an explicitly unpurged random-CF diagnostic, local projections, calendar-aware HAC intervals, robustness checks, a placebo, automated tests, a synthetic bias/coverage experiment, figures and a standalone HTML report with a nontechnical policy summary.
+
+## Main result
+
+Greece's Tier 1 capital ratio rose from 10.19% to 17.16% between 2015 Q2 and 2026 Q1. Reported capital rose 32.8% while risk-weighted exposures fell 21.1%, so both sides of the ratio moved. In the main model, a 50 bp rise in the ratio is associated with a −0.20% same-quarter GDP change and +0.05% at two quarters, with an approximate interval of −0.10% to 0.20%.
+
+**The validation checks say not to read this causally, and the project reports that rather than hiding it:**
+- A simpler OLS gives +0.22% instead of −0.20%.
+- Starting the sample in 2017 gives an extreme −9.78%.
+- A pre-treatment placebo finds a −0.35% "effect" on GDP changes that happened *before* the capital change.
+- In 500 simulated datasets with a known effect, the main method's nominal 95% intervals covered the truth only 83.0% (n=40) and 85.8% (n=200) of the time.
+
+No estimates are filtered by significance. Read [`NONTECHNICAL_SUMMARY.md`](NONTECHNICAL_SUMMARY.md) for the plain-language version and `report.html` for the full results. The methods are replicated against the original paper in the companion [DML time-series replication](https://github.com/tonykark1/dml-time-series-replication).
+
+![Main impulse responses](figures/main_irfs.png)
+
+## Reproduce from a clean R session
+
+Use R 4.6.1 (the version used here). From this project directory:
+
+```r
+source("scripts/bootstrap.R")  # installs into .library and restores renv.lock
+source("scripts/run_all.R")    # defaults to 500 MC draws at each of n=40 and n=200
+```
+
+Or from a terminal with Rscript on PATH:
+
+```text
+Rscript --vanilla scripts/run_all.R
+```
+
+For an explicitly smaller diagnostic run, set `Sys.setenv(GREECE_MC="20")` before sourcing the script. The report records the actual draw count; a pilot is never labelled as the full run. `scripts/render_report.R` regenerates the report from existing results without rerunning estimation. `scripts/verify_reproducibility.R` reruns empirical estimates and compares them with the stored results.
+
+The verification script is for the delivered 500-draw run: it also checks saved baseline hashes for all 7,000 Monte Carlo method results (1,000 datasets across seven methods), and repeats the first and last draw for every method and sample size. A deliberately reduced pilot will not match this full-run baseline. After verification, run `Rscript --vanilla scripts/render_report.R` to include the verification table, then `Rscript --vanilla scripts/audit_outputs.R` for an independent aggregation and confidence-interval audit.
+
+The completed diagnostic gives RCF-Goldilocks coverage of 83.0% at n=40 and 85.8% at n=200, below the nominal 95%. Low mean bias does not imply well-calibrated intervals. This undercoverage and the Greek placebo result are material findings, not tests hidden from the report.
+
+The supplied raw files are the frozen 14 September 2026 vintage. `data/raw_manifest.csv` records retrieval URLs, byte counts and MD5 checksums. R checks them before use. Missing files can be redownloaded, but revised downloads that differ from the manifest fail rather than silently change the vintage. Preserve the supplied data to reproduce these numbers. Internet is needed for missing dependencies or downloads. No Python is invoked. `renv.lock`, `results/sessionInfo.txt` and input fingerprints document the environment. `renv` is used for explicit restore, without an automatic project activation file.
+
+## Method and departures from the paper
+
+- Frozen specification and data-only amendment: `SPECIFICATION.md`, `SPECIFICATION_AMENDMENT.md`.
+- Main sample is limited by 44 available capital-ratio observations in 2015 Q2–2026 Q1, transformations and other series. Missing calendar quarters remain gaps. HICP coverage ends in 2025 Q4; only its lag is needed at the 2026 Q1 origin. GDP availability does not extend the capital sample.
+- Main treatment is change in Tier 1 ratio, percentage points. Effects are scaled to +0.5 pp (50 bp); no estimated contemporaneous IRF is used as a normalization denominator.
+- GDP and nominal loan-stock outcomes are 100*log(level[t+h]/level[t-1]); spread outcomes are 100*(spread[t+h]-spread[t-1]) in basis points. Transaction outcomes sum official financial flows over t:t+h divided by loan stock[t-1]. They are neither gross new lending nor a fully securitisation-adjusted credit index.
+- One lag of seven variables plus three quarterly indicators; K=4, main horizons 0:4. K=6 and longer horizons are sensitivities and can be infeasible. Conservative purging of full input/output windows adds protection absent from the paper's baseline RCF. It cannot eliminate omitted-variable bias or regime changes.
+- Each auxiliary training sample supplies scaling and a 100-value relative Lasso penalty grid (1e-4 to 1 of its lambda maximum). Separate h=0 tuning for outcome and treatment; Goldilocks S=3; three adjacent validation observations. This adapts the paper's tuning to a short Greek sample. Lasso uses the naive Gaussian solver, standard convergence tolerance 1e-7 and maximum 1,000,000 iterations. A failed fit is an error, not a truncated path used silently.
+- Pooled orthogonal PLR score is the main estimator, with equal-fold aggregation as a sensitivity. The paper's baseline uses fold aggregation. HAC uses calendar distances, Bartlett weights, m=min(h+1,24); pointwise normal 95% CIs have no guarantee in this very short sample. OLS uses the same controls and a residual degrees-of-freedom correction.
+- Forward CF evaluates only later eligible blocks. Matched-evaluation RCF and OLS comparisons show which differences reflect evaluation dates. Neighbor deletion removes whole adjacent blocks and uses K=6, with K=4 feasibility reported too. Unpurged random CF is a deliberately unprotected diagnostic; never interpret it as meeting the main temporal safeguards.
+- A **new linear PLR simulation**, p=10, n={40,200}, compares bias, RMSE, coverage and sample use under a known coefficient of 0.5. It is not the paper's p=100 recursive SVAR, and does not establish performance for Greek crises. The earlier Italian replication is a separate project.
+
+## Sources
+
+Ciganovic, M., D'Amario, F., and Tancioni, M. (2026), “Double machine learning for time series,” *The Econometrics Journal*, corrected proof, utag019, published 6 July 2026. [Article / DOI](https://doi.org/10.1093/ectj/utag019), [arXiv v2, 8 July 2026](https://arxiv.org/abs/2603.10999v2), [v1 including supplementary material](https://arxiv.org/abs/2603.10999v1), [official Zenodo archive](https://doi.org/10.5281/zenodo.21030557), archive MD5 `998ec4f7e5362229536e8cbd88adb466`. The methodology is reimplemented in R. The earlier replication consulted [merwanroudane/tsdml](https://github.com/merwanroudane/tsdml), commit `7995bb05de41233fe4e847d002475df7a69f4ec2`, only as a secondary check; this Greek pipeline does not depend on or execute it.
+
+Greek data: [ECB Data Portal](https://data.ecb.europa.eu/), [SUP definitions](https://data.ecb.europa.eu/data/datasets/SUP/data-information), [Tier 1 ratio](https://data.ecb.europa.eu/data/datasets/SUP/SUP.Q.GR.W0._Z.I4002._T.SII._Z._Z._Z.PCT.C), [corporate cost of borrowing](https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.GR.B.A2I.AM.R.A.2240.EUR.N), [Eurostat quarterly GDP](https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table?lang=en), [Bank of Greece credit aggregates](https://www.bankofgreece.gr/en/statistics/monetary-and-banking-statistics/credit-aggregates). Exact machine-readable series keys are in `results/data_audit.csv` and request URLs in the raw manifest. SUP is a consolidated significant-institution changing sample; Greek domestic MFI credit data cover a different perimeter. Source flags and missing observations remain visible. Revised macro data are not real-time information sets.
+
+The nontechnical summary is inspired by the accessible structure of the [ECB Research Bulletin](https://www.ecb.europa.eu/press/research-publications/resbull/html/index.en.html). It is independent work, not an ECB publication or endorsement.
+
+## Outputs and checks
+
+`R/`: explicit data, estimator, simulation, diagnostics and reporting code. `scripts/`: installation, full rerun and verification. `data/`: frozen raw data and processed quarterly panel. `results/`: all estimates, infeasible cells, tuning profiles, fold audits, diagnostics, tests and Monte Carlo draws. `figures/`: exportable PNG figures. `report.html`: standalone report including embedded figures. `NONTECHNICAL_SUMMARY.md`: plain-language summary.
+
+`results/replication_check.csv` compares official capital-ratio and GDP-growth numbers with independently reconstructed values, and simulated estimates with known truth. It explicitly marks new Greek IRFs as having no published Greek numerical target. Absolute and relative discrepancies are supplied where comparison is meaningful; relative discrepancies are undefined for a zero or missing target. It does not treat Italian IRFs as Greek validation targets.
+
+## Data and licence
+
+Code is released under the [MIT licence](LICENSE). The frozen raw data in `data/raw/` come from the ECB Data Portal, Eurostat and the Bank of Greece. They are redistributed for reproduction with attribution and remain subject to each provider's reuse terms. `results/tuning_profiles.csv` (16 MB) is not committed: `scripts/run_all.R` regenerates it.

@@ -1,0 +1,4 @@
+"check","compared","passed","max_absolute_discrepancy"
+"all empirical rows repeated",378,TRUE,4.9737991503207e-14
+"all methods: first and final Monte Carlo draws repeated",28,TRUE,4.9960036108132e-16
+"all 7000 saved Monte Carlo results match baseline hashes",7000,TRUE,0

@@ -1,0 +1,2 @@
+"replications","sizes","elapsed_seconds","dgp","seed_base"
+500,"40;200",248.72,"new stationary linear PLR, theta=.5, p=10; X AR=.5, errors AR=.3; burn=300",731000

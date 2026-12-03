@@ -1,0 +1,7 @@
+options(repos=c(CRAN='https://cloud.r-project.org'),timeout=300)
+dir.create('.library',showWarnings=FALSE)
+.libPaths(c(normalizePath('.library'),.libPaths()))
+packages <- c('glmnet','jsonlite','renv')
+for(p in packages) if(!file.exists(file.path('.library',p,'DESCRIPTION'))) install.packages(p,lib='.library')
+if(file.exists('renv.lock')) renv::restore(project='.',library=normalizePath('.library'),prompt=FALSE)
+invisible(TRUE)

@@ -1,0 +1,12 @@
+dir.create('.library',showWarnings=FALSE)
+.libPaths(c(normalizePath('.library'), .libPaths()))
+if(!requireNamespace('jsonlite',quietly=TRUE)) install.packages('jsonlite',repos='https://cloud.r-project.org',lib='.library')
+source('R/download.R')
+s <- ecb('SUP','Q.GR.W0._Z.._T.SII._Z._Z._Z..C','supervisory_items')
+write.csv(unique(s[,intersect(c('KEY','TITLE','TITLE_COMPL','UNIT','UNIT_MULT'),names(s))]),'results/supervisory_inventory.csv',row.names=FALSE)
+print(unique(s[grepl('Tier 1|risk exposure|risk.weight|capital|performing',s$TITLE,ignore.case=TRUE),c('KEY','TITLE')]))
+b <- ecb('BSI','M.GR.N.A.A20.A..U6.2240.Z01.E','loan_measures')
+print(unique(b[,c('KEY','TITLE','TITLE_COMPL')]))
+j <- jsonlite::fromJSON('data/raw/gdp.json',simplifyVector=FALSE)
+print(j$id); print(j$size)
+for(id in j$id) {cat(id,'\n');print(j$dimension[[id]]$category$index)}
