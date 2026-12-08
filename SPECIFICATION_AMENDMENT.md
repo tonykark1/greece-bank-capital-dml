@@ -1,4 +1,4 @@
-# Data audit amendment before estimation — 2026-09-15
+# Data audit amendment before estimation - 2026-09-15
 
 The original MIR A2A.A aggregate has suppressed observations. Replace it with the continuous official composite cost-of-borrowing indicator MIR.M.GR.B.A2I.AM.R.A.2240.EUR.N, already present in the frozen download. No values are interpolated. The spread is this indicator minus three-month Euribor, not a pure bank lending margin.
 
