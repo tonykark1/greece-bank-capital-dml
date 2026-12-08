@@ -1,6 +1,6 @@
 # Greek bank capital and the economy: what the data can tell us
 
-Independent policy-research summary. Inspired by the accessible style of the ECB Research Bulletin; not an ECB publication or endorsement.
+Independent policy-research summary. Inspired by the accessible style of the ECB Research Bulletin. Not an ECB publication or endorsement.
 
 ## Why does bank capital matter?
 
@@ -8,7 +8,7 @@ Capital helps banks absorb losses and continue supporting the economy. But a cap
 
 ## What did we study?
 
-We assembled official Greek banking and economic data for 2015-Q2 to 2026-Q1. The capital series contains 44 quarters; the main same-quarter GDP model uses 40 observations after accounting for missing data and past conditions. We used machine learning to adjust for earlier economic conditions, then examined how capital-ratio changes were associated with GDP, corporate loans and borrowing costs.
+We assembled official Greek banking and economic data for 2015-Q2 to 2026-Q1. The capital series contains 44 quarters. The main same-quarter GDP model uses 40 observations after accounting for missing data and past conditions. We used machine learning to adjust for earlier economic conditions, then examined how capital-ratio changes were associated with GDP, corporate loans and borrowing costs.
 
 ## What did the data show?
 
@@ -26,4 +26,4 @@ We tested the methods on 500 simulated datasets at each of two sample sizes, whe
 
 The study does not establish that higher Greek capital requirements cause a particular increase or decline in GDP or lending. Capital ratios respond to profits, loan sales, risk weights and economic conditions as well as regulation. Better policy evidence would require more consistent observations and a credible way to isolate regulatory decisions from these other forces. The contribution here is a reproducible evidence base with its weaknesses made visible. Several longer-horizon and crisis-exclusion specifications have too little training data and are reported as infeasible.
 
-Sources: ECB supervisory, monetary and interest-rate statistics; Eurostat quarterly national accounts. Method adapted from Ciganovic, D’Amario and Tancioni (2026). See report.html and README.md for methods, numerical results and source links.
+Sources: ECB supervisory, monetary and interest-rate statistics. Eurostat quarterly national accounts. Method adapted from Ciganovic, D’Amario and Tancioni (2026). See report.html and README.md for methods, numerical results and source links.
