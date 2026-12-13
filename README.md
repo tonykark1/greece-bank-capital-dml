@@ -4,15 +4,17 @@ This self-contained R research project applies time-series Double Machine Learni
 
 ## Main result
 
-Greece's Tier 1 capital ratio rose from 10.19% to 17.16% between 2015 Q2 and 2026 Q1. Reported capital rose 32.8% while risk-weighted exposures fell 21.1%, so both sides of the ratio moved. In the main model, a 50 bp rise in the ratio is associated with a −0.20% same-quarter GDP change and +0.05% at two quarters, with an approximate interval of −0.10% to 0.20%.
+Greece's Tier 1 capital ratio rose from 10.19% to 17.16% between 2015 Q2 and 2026 Q1. Reported capital rose 32.8% while risk-weighted exposures fell 21.1%, so both sides of the ratio moved. In the main model (reverse cross-fitting with Goldilocks tuning, K=4), a 50 bp rise in the ratio is associated with the cumulative GDP changes below. Values are in percent, with pointwise normal 95% intervals from calendar-aware HAC standard errors (`results/estimates.csv`).
 
-**The validation checks say not to read this causally, and the project reports that rather than hiding it:**
-- A simpler OLS gives +0.22% instead of −0.20%.
-- Starting the sample in 2017 gives an extreme −9.78%.
-- A pre-treatment placebo finds a −0.35% "effect" on GDP changes that happened *before* the capital change.
-- In 500 simulated datasets with a known effect, the main method's nominal 95% intervals covered the truth only 83.0% (n=40) and 85.8% (n=200) of the time.
+| Horizon (quarters) | Observations | Main RCF estimate | 95% interval | OLS, same controls |
+|---|---|---|---|---|
+| 0 | 40 | −0.20 | −0.28 to −0.11 | +0.22 |
+| 1 | 40 | +0.10 | +0.03 to +0.18 | +0.27 |
+| 2 | 39 | +0.05 | −0.10 to +0.20 | −0.34 |
+| 3 | 38 | −0.11 | −1.04 to +0.82 | −0.84 |
+| 4 | 37 | infeasible (preliminary training < 8) | | −1.26 |
 
-No estimates are filtered by significance. Read [`NONTECHNICAL_SUMMARY.md`](NONTECHNICAL_SUMMARY.md) for the plain-language version and `report.html` for the full results. The methods are replicated against the original paper in the companion [DML time-series replication](https://github.com/tonykark1/dml-time-series-replication).
+The validation checks say these associations should not be read causally, and the project reports that rather than hiding it. OLS with the same controls changes the sign at horizons 0 and 2. Starting the sample in 2017 gives an implausible −9.78% at two quarters. A pre-treatment placebo finds a −0.35% association (interval −0.51 to −0.18) with GDP changes that happened before the capital-ratio change. In a synthetic experiment with a known effect (500 datasets at each of n=40 and n=200), the main method's nominal 95% intervals covered the truth only 83.0% and 85.8% of the time, so the narrow intervals at horizons 0 and 1 likely overstate precision. No estimates are filtered by significance. Read [`NONTECHNICAL_SUMMARY.md`](NONTECHNICAL_SUMMARY.md) for the plain-language version and `report.html` for the full results. The methods are replicated against the original paper in the companion [DML time-series replication](https://github.com/tonykark1/dml-time-series-replication).
 
 ![Main impulse responses](figures/main_irfs.png)
 
@@ -49,7 +51,7 @@ The supplied raw files are the frozen 14 September 2026 vintage. `data/raw_manif
 - Each auxiliary training sample supplies scaling and a 100-value relative Lasso penalty grid (1e-4 to 1 of its lambda maximum). Separate h=0 tuning for outcome and treatment. Goldilocks S=3. Three adjacent validation observations. This adapts the paper's tuning to a short Greek sample. Lasso uses the naive Gaussian solver, standard convergence tolerance 1e-7 and maximum 1,000,000 iterations. A failed fit is an error, not a truncated path used silently.
 - Pooled orthogonal PLR score is the main estimator, with equal-fold aggregation as a sensitivity. The paper's baseline uses fold aggregation. HAC uses calendar distances, Bartlett weights, m=min(h+1,24). Pointwise normal 95% CIs have no guarantee in this very short sample. OLS uses the same controls and a residual degrees-of-freedom correction.
 - Forward CF evaluates only later eligible blocks. Matched-evaluation RCF and OLS comparisons show which differences reflect evaluation dates. Neighbor deletion removes whole adjacent blocks and uses K=6, with K=4 feasibility reported too. Unpurged random CF is a deliberately unprotected diagnostic. Never interpret it as meeting the main temporal safeguards.
-- A **new linear PLR simulation**, p=10, n={40,200}, compares bias, RMSE, coverage and sample use under a known coefficient of 0.5. It is not the paper's p=100 recursive SVAR, and does not establish performance for Greek crises. The earlier Italian replication is a separate project.
+- A new linear PLR simulation, p=10, n={40,200}, compares bias, RMSE, coverage and sample use under a known coefficient of 0.5. It is not the paper's p=100 recursive SVAR, and does not establish performance for Greek crises. The earlier Italian replication is a separate project.
 
 ## Sources
 
@@ -61,7 +63,7 @@ The nontechnical summary is inspired by the accessible structure of the [ECB Res
 
 ## Outputs and checks
 
-`R/`: explicit data, estimator, simulation, diagnostics and reporting code. `scripts/`: installation, full rerun and verification. `data/`: frozen raw data and processed quarterly panel. `results/`: all estimates, infeasible cells, tuning profiles, fold audits, diagnostics, tests and Monte Carlo draws. `figures/`: exportable PNG figures. `report.html`: standalone report including embedded figures. `NONTECHNICAL_SUMMARY.md`: plain-language summary.
+`R/`: explicit data, estimator, simulation, diagnostics and reporting code. `scripts/`: installation (`bootstrap.R`), full rerun (`run_all.R`), report-only rendering, verification and output audit. `scripts/audit_sources.R`, `inspect_data.R`, `inspect_levels.R` and `check_rates.R` are one-off data-discovery scripts used to choose the ECB series. They are not part of the pipeline, and `audit_sources.R` downloads files that the frozen pipeline does not use. `data/`: frozen raw data and processed quarterly panel. `results/`: all estimates, infeasible cells, tuning profiles, fold audits, diagnostics, tests and Monte Carlo draws. `figures/`: exportable PNG figures. `report.html`: standalone report including embedded figures. `NONTECHNICAL_SUMMARY.md`: plain-language summary.
 
 `results/replication_check.csv` compares official capital-ratio and GDP-growth numbers with independently reconstructed values, and simulated estimates with known truth. It explicitly marks new Greek IRFs as having no published Greek numerical target. Absolute and relative discrepancies are supplied where comparison is meaningful. Relative discrepancies are undefined for a zero or missing target. It does not treat Italian IRFs as Greek validation targets.
 
