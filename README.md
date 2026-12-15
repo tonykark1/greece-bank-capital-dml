@@ -4,6 +4,19 @@
 
 This self-contained R research project applies time-series Double Machine Learning to official Greek data. It includes RCF/Goldilocks and RMSE tuning, blocked, forward and neighbor-deletion comparisons, an explicitly unpurged random-CF diagnostic, local projections, calendar-aware HAC intervals, robustness checks, a placebo, automated tests, a synthetic bias/coverage experiment, figures and a standalone HTML report with a nontechnical policy summary.
 
+## Model card
+
+| | |
+|---|---|
+| Purpose | Estimate how cumulative Greek GDP growth co-moves with a 50 bp rise in the banks' Tier 1 capital ratio, using time-series double machine learning (reverse cross-fitting, Goldilocks tuning) and local projections. |
+| Intended use | An exploratory application that shows the validation discipline: placebo, synthetic coverage experiment, sensitivity runs. |
+| Not for | Causal or policy conclusions about Greek capital requirements. The placebo fails and the intervals undercover. |
+| Data | ECB supervisory and interest-rate statistics, Eurostat quarterly GDP and Bank of Greece credit aggregates, frozen 14 September 2026 vintage; 40 quarterly observations (2016 Q2 to 2026 Q1). |
+| Key assumptions | Partially linear model with Lasso nuisances; calendar-aware HAC standard errors with bandwidth h + 1; normal 95% intervals. |
+| Known weaknesses | Pre-treatment placebo of -0.35%; nominal 95% intervals cover 83-86% in simulation; OLS flips the sign at horizons 0 and 2 (findings F1-F3). |
+| Headline metrics | Main estimate -0.20% at horizon 0 (95% interval -0.28 to -0.11) and +0.10% at horizon 1; not significant at horizons 2-3; infeasible at 4. See [Main result](#main-result). |
+| Cross-check | The main estimates and intervals at horizons 0-3 match `statsmodels` HAC regression to 6.9e-15 from the saved residuals. See [Independent cross-check](#independent-cross-check). |
+
 ## Main result
 
 Greece's Tier 1 capital ratio rose from 10.19% to 17.16% between 2015 Q2 and 2026 Q1. Reported capital rose 32.8% while risk-weighted exposures fell 21.1%, so both sides of the ratio moved. In the main model (reverse cross-fitting with Goldilocks tuning, K=4), a 50 bp rise in the ratio is associated with the cumulative GDP changes below. Values are in percent, with pointwise normal 95% intervals from calendar-aware HAC standard errors (`results/estimates.csv`).
@@ -53,6 +66,25 @@ Scope: an exploratory application on 40 quarterly observations. It is not a caus
 | F4 | Reporting | An interval and the 2017-start estimate were attached to the wrong horizon in the README. | Medium | Fixed. Both are now labelled as horizon 2. | `NEWS.md` |
 | F5 | Feasibility | At horizon 4 the preliminary training window is shorter than 8 quarters. | Low | Open, accepted. Reported as infeasible, never silently skipped. | Test "infeasible folds are reported, never silently skipped in RCF" in `tests/test_core.R` |
 | F6 | Simulation design | The fixed HAC bandwidth of 1 leaves even the oracle at about 91% coverage. | Low | Open, accepted. Disclosed in the report. | `results/simulation_summary.csv` (oracle rows) |
+| F7 | Inference | The main GDP estimates and HAC intervals at horizons 0-3 were recomputed from the saved cross-fitted residuals with `statsmodels` OLS and Newey-West standard errors. | Info | Verified. Effects and bounds agree to 6.9e-15. This covers the second stage only; the Lasso nuisances are taken as given. | `tools/crosscheck/second_stage_statsmodels.csv` |
+
+## Independent cross-check
+
+The headline intervals rest on this repo's own calendar-aware HAC code. `tools/crosscheck/` recomputes them with `statsmodels`: it regresses the saved outcome residual on the treatment residual (no constant) with Newey-West standard errors, using the same Bartlett kernel and bandwidth h + 1:
+
+```sh
+Rscript --vanilla tools/crosscheck/export_residuals.R
+python tools/crosscheck/second_stage_statsmodels.py      # needs numpy, pandas and statsmodels
+```
+
+| Horizon | n | Effect, this repo | Effect, `statsmodels` | 95% interval, `statsmodels` | Largest difference |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 40 | -0.1965 | -0.1965 | -0.2831 to -0.1099 | 5.6e-16 |
+| 1 | 40 | +0.1050 | +0.1050 | +0.0268 to +0.1831 | 1.1e-15 |
+| 2 | 39 | +0.0522 | +0.0522 | -0.0974 to +0.2018 | 4.9e-16 |
+| 3 | 38 | -0.1111 | -0.1111 | -1.0414 to +0.8193 | 6.9e-15 |
+
+The residual quarters are consecutive at every horizon, so the standard kernel equals the calendar-aware one here. Agreement confirms the score, scaling and HAC arithmetic. It does not address the undercoverage in F2, which comes from the small sample, not from the code.
 
 ## Reproduce from a clean R session
 

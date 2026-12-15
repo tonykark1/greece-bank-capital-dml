@@ -10,3 +10,4 @@ results/tuning_profiles.csv
 
 # Coverage
 coverage-pct.txt
+tools/crosscheck/tmp/
