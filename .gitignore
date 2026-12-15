@@ -7,3 +7,6 @@ renv/staging/
 data/raw/*.partial
 results/tuning_profiles.csv
 *.log
+
+# Coverage
+coverage-pct.txt

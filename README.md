@@ -1,5 +1,7 @@
 # Greek bank capital and the economy: an exploratory R application
 
+[![tests](https://github.com/tonykark1/greece-bank-capital-dml/actions/workflows/tests.yml/badge.svg)](https://github.com/tonykark1/greece-bank-capital-dml/actions/workflows/tests.yml) [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tonykark1/greece-bank-capital-dml/badges/coverage.json)](https://github.com/tonykark1/greece-bank-capital-dml/actions/workflows/tests.yml)
+
 This self-contained R research project applies time-series Double Machine Learning to official Greek data. It includes RCF/Goldilocks and RMSE tuning, blocked, forward and neighbor-deletion comparisons, an explicitly unpurged random-CF diagnostic, local projections, calendar-aware HAC intervals, robustness checks, a placebo, automated tests, a synthetic bias/coverage experiment, figures and a standalone HTML report with a nontechnical policy summary.
 
 ## Main result
@@ -17,6 +19,40 @@ Greece's Tier 1 capital ratio rose from 10.19% to 17.16% between 2015 Q2 and 202
 The validation checks say these associations should not be read causally, and the project reports that rather than hiding it. OLS with the same controls changes the sign at horizons 0 and 2. Starting the sample in 2017 gives an implausible −9.78% at two quarters. A pre-treatment placebo finds a −0.35% association (interval −0.51 to −0.18) with GDP changes that happened before the capital-ratio change. In a synthetic experiment with a known effect (500 datasets at each of n=40 and n=200), the main method's nominal 95% intervals covered the truth only 83.0% and 85.8% of the time, so the narrow intervals at horizons 0 and 1 likely overstate precision. No estimates are filtered by significance. Read [`NONTECHNICAL_SUMMARY.md`](NONTECHNICAL_SUMMARY.md) for the plain-language version and `report.html` for the full results. The methods are replicated against the original paper in the companion [DML time-series replication](https://github.com/tonykark1/dml-time-series-replication).
 
 ![Main impulse responses](figures/main_irfs.png)
+
+## Quick start
+
+With `glmnet` installed, the estimator runs on one simulated dataset of the Greek sample size, where the true effect is known. From the repository root:
+
+```r
+for (f in c("dml", "simulation")) source(file.path("R", paste0(f, ".R")))
+
+# Partially linear time series with a known effect of 0.5, at the Greek sample size
+a <- simulate_plr(n = 40, seed = 1)
+fit <- estimate_dml(a, K = 4, method = "rcf", metric = "goldilocks")
+ci <- fit$theta + c(-1, 1) * qnorm(0.975) * fit$se
+cat(sprintf("RCF-Goldilocks estimate %.3f, 95%% CI %.3f to %.3f, n = %d (truth 0.5)\n",
+            fit$theta, ci[1], ci[2], fit$n))
+```
+
+```text
+RCF-Goldilocks estimate 0.472, 95% CI 0.256 to 0.689, n = 40 (truth 0.5)
+```
+
+A single draw can look well calibrated. Across 500 such datasets the same intervals cover the truth only 83% of the time (finding F2).
+
+## Validation findings
+
+Scope: an exploratory application on 40 quarterly observations. It is not a causal or policy estimate. The [report](report.html) and [Method and departures from the paper](#method-and-departures-from-the-paper) give the detail.
+
+| ID | Area | Finding | Severity | Status | Evidence |
+|---|---|---|---|---|---|
+| F1 | Identification | A pre-treatment placebo finds a -0.35% association (interval -0.51 to -0.18) with GDP changes that happened before the capital-ratio change. | High | Open, accepted. The estimates are reported as associations, not effects. | `results/estimates.csv`, `report.html` |
+| F2 | Inference | In 500 synthetic datasets per size, the main method's nominal 95% intervals cover the truth 83.0% (n = 40) and 85.8% (n = 200) of the time. | High | Open, accepted. The narrow intervals at horizons 0 and 1 likely overstate precision. | `results/simulation_summary.csv`, [`R/simulation.R`](R/simulation.R) |
+| F3 | Stability | OLS with the same controls flips the sign at horizons 0 and 2, and starting the sample in 2017 gives an implausible -9.78% at two quarters. | Medium | Open, accepted. Reported as a sensitivity. | [Main result](#main-result) |
+| F4 | Reporting | An interval and the 2017-start estimate were attached to the wrong horizon in the README. | Medium | Fixed. Both are now labelled as horizon 2. | `NEWS.md` |
+| F5 | Feasibility | At horizon 4 the preliminary training window is shorter than 8 quarters. | Low | Open, accepted. Reported as infeasible, never silently skipped. | Test "infeasible folds are reported, never silently skipped in RCF" in `tests/test_core.R` |
+| F6 | Simulation design | The fixed HAC bandwidth of 1 leaves even the oracle at about 91% coverage. | Low | Open, accepted. Disclosed in the report. | `results/simulation_summary.csv` (oracle rows) |
 
 ## Reproduce from a clean R session
 

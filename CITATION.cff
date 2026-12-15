@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Greek bank capital and the economy: an exploratory time-series DML application"
+type: software
+authors:
+  - family-names: Karkantzelis
+    given-names: Antonios
+version: 0.1.0
+date-released: 2026-12-15
+license: MIT
+repository-code: "https://github.com/tonykark1/greece-bank-capital-dml"
+keywords: [double machine learning, local projections, bank capital, Greece, time series]
