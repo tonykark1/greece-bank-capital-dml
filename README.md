@@ -11,10 +11,10 @@ This self-contained R research project applies time-series Double Machine Learni
 | Purpose | Estimate how cumulative Greek GDP growth co-moves with a 50 bp rise in the banks' Tier 1 capital ratio, using time-series double machine learning (reverse cross-fitting, Goldilocks tuning) and local projections. |
 | Intended use | An exploratory application that shows the validation discipline: placebo, synthetic coverage experiment, sensitivity runs. |
 | Not for | Causal or policy conclusions about Greek capital requirements. The placebo fails and the intervals undercover. |
-| Data | ECB supervisory and interest-rate statistics, Eurostat quarterly GDP and Bank of Greece credit aggregates, frozen 14 September 2026 vintage; 40 quarterly observations (2016 Q2 to 2026 Q1). |
-| Key assumptions | Partially linear model with Lasso nuisances; calendar-aware HAC standard errors with bandwidth h + 1; normal 95% intervals. |
-| Known weaknesses | Pre-treatment placebo of -0.35%; nominal 95% intervals cover 83-86% in simulation; OLS flips the sign at horizons 0 and 2 (findings F1-F3). |
-| Headline metrics | Main estimate -0.20% at horizon 0 (95% interval -0.28 to -0.11) and +0.10% at horizon 1; not significant at horizons 2-3; infeasible at 4. See [Main result](#main-result). |
+| Data | ECB supervisory and interest-rate statistics, Eurostat quarterly GDP and Bank of Greece credit aggregates, frozen 14 September 2026 vintage, 40 quarterly observations (2016 Q2 to 2026 Q1). |
+| Key assumptions | Partially linear model with Lasso nuisances, calendar-aware HAC standard errors with bandwidth h + 1, and normal 95% intervals. |
+| Known weaknesses | Pre-treatment placebo of -0.35%. Nominal 95% intervals cover 83-86% in simulation. OLS flips the sign at horizons 0 and 2 (findings F1-F3). |
+| Headline metrics | Main estimate -0.20% at horizon 0 (95% interval -0.28 to -0.11) and +0.10% at horizon 1. Not significant at horizons 2-3, infeasible at 4. See [Main result](#main-result). |
 | Cross-check | The main estimates and intervals at horizons 0-3 match `statsmodels` HAC regression to 6.9e-15 from the saved residuals. See [Independent cross-check](#independent-cross-check). |
 
 ## Main result
@@ -66,7 +66,7 @@ Scope: an exploratory application on 40 quarterly observations. It is not a caus
 | F4 | Reporting | An interval and the 2017-start estimate were attached to the wrong horizon in the README. | Medium | Fixed. Both are now labelled as horizon 2. | `NEWS.md` |
 | F5 | Feasibility | At horizon 4 the preliminary training window is shorter than 8 quarters. | Low | Open, accepted. Reported as infeasible, never silently skipped. | Test "infeasible folds are reported, never silently skipped in RCF" in `tests/test_core.R` |
 | F6 | Simulation design | The fixed HAC bandwidth of 1 leaves even the oracle at about 91% coverage. | Low | Open, accepted. Disclosed in the report. | `results/simulation_summary.csv` (oracle rows) |
-| F7 | Inference | The main GDP estimates and HAC intervals at horizons 0-3 were recomputed from the saved cross-fitted residuals with `statsmodels` OLS and Newey-West standard errors. | Info | Verified. Effects and bounds agree to 6.9e-15. This covers the second stage only; the Lasso nuisances are taken as given. | `tools/crosscheck/second_stage_statsmodels.csv` |
+| F7 | Inference | The main GDP estimates and HAC intervals at horizons 0-3 were recomputed from the saved cross-fitted residuals with `statsmodels` OLS and Newey-West standard errors. | Info | Verified. Effects and bounds agree to 6.9e-15. This covers the second stage only. The Lasso nuisances are taken as given. | `tools/crosscheck/second_stage_statsmodels.csv` |
 
 ## Independent cross-check
 
