@@ -39,6 +39,16 @@ check('held-out outcome and treatment cannot change nuisance predictions',{
   zz<-fit_fold(b,f)
   stopifnot(identical(z$py,zz$py),identical(z$pd,zz$pd),identical(z$profiles,zz$profiles))
 })
+check('fold scaling ignores all held-out predictor values', {
+  a <- simulate_plr(80,37); f <- make_folds(a)[[2]]
+  for(pair in list(list(f$pre,f$val),list(f$aux,f$main))) {
+    train <- pair[[1]]; test <- pair[[2]]
+    b <- a$X; b[test,] <- 1e5
+    x <- lasso_design(a$X,train,test); changed <- lasso_design(b,train,test)
+    stopifnot(identical(x$Z[train,],changed$Z[train,]),
+      identical(fit_path(x,a$d,.1),lasso_path(a$X,a$d,train,test,.1)))
+  }
+})
 check('Goldilocks local criterion and deterministic tie rule',{
   stopifnot(goldilocks(c(9,9,1,1,1,9))==3,goldilocks(rep(1,100))==1)
 })

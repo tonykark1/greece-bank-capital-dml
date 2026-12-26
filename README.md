@@ -2,7 +2,9 @@
 
 [![tests](https://github.com/tonykark1/greece-bank-capital-dml/actions/workflows/tests.yml/badge.svg)](https://github.com/tonykark1/greece-bank-capital-dml/actions/workflows/tests.yml) [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tonykark1/greece-bank-capital-dml/badges/coverage.json)](https://github.com/tonykark1/greece-bank-capital-dml/actions/workflows/tests.yml)
 
-This self-contained R research project applies time-series Double Machine Learning to official Greek data. It includes RCF/Goldilocks and RMSE tuning, blocked, forward and neighbor-deletion comparisons, an explicitly unpurged random-CF diagnostic, local projections, calendar-aware HAC intervals, robustness checks, a placebo, automated tests, a synthetic bias/coverage experiment, figures and a standalone HTML report with a nontechnical policy summary.
+**Greek application of the [time-series DML research programme](https://github.com/tonykark1/dml-time-series-replication).** The model links a 50 bp increase in the Tier 1 ratio to a 0.20% contemporaneous decline in GDP. A [placebo](results/estimates.csv) also links it to a 0.35% decline **before** the ratio changed. This timing failure rules out a causal interpretation of the reported estimate.
+
+[Compare the two studies and reproduce their findings](https://github.com/tonykark1/dml-time-series-replication/blob/main/REPRODUCTION.md) · [Greek specification](SPECIFICATION.md) · [Simulation coverage](results/simulation_summary.csv) · [Policy summary](NONTECHNICAL_SUMMARY.md)
 
 ## Model card
 
@@ -29,7 +31,7 @@ Greece's Tier 1 capital ratio rose from 10.19% to 17.16% between 2015 Q2 and 202
 | 3 | 38 | −0.11 | −1.04 to +0.82 | −0.84 |
 | 4 | 37 | infeasible (preliminary training < 8) | | −1.26 |
 
-The validation checks say these associations should not be read causally, and the project reports that rather than hiding it. OLS with the same controls changes the sign at horizons 0 and 2. Starting the sample in 2017 gives an implausible −9.78% at two quarters. A pre-treatment placebo finds a −0.35% association (interval −0.51 to −0.18) with GDP changes that happened before the capital-ratio change. In a synthetic experiment with a known effect (500 datasets at each of n=40 and n=200), the main method's nominal 95% intervals covered the truth only 83.0% and 85.8% of the time, so the narrow intervals at horizons 0 and 1 likely overstate precision. No estimates are filtered by significance. Read [`NONTECHNICAL_SUMMARY.md`](NONTECHNICAL_SUMMARY.md) for the plain-language version and `report.html` for the full results. The methods are replicated against the original paper in the companion [DML time-series replication](https://github.com/tonykark1/dml-time-series-replication).
+The validation checks say these associations should not be read causally, and the project reports that rather than hiding it. OLS with the same controls changes the sign at horizons 0 and 2. Starting the sample in 2017 gives an implausible −9.78% at two quarters. A pre-treatment placebo finds a −0.35% association (interval −0.51 to −0.18) with GDP changes that happened before the capital-ratio change. In a synthetic experiment with a known effect (500 datasets at each of n=40 and n=200), the main method's nominal 95% intervals covered the truth only 83.0% and 85.8% of the time, so the narrow intervals at horizons 0 and 1 likely overstate precision. No estimates are filtered by significance. Read [`NONTECHNICAL_SUMMARY.md`](NONTECHNICAL_SUMMARY.md) for the plain-language version and `report.html` for the full results. The [Italian replication](https://github.com/tonykark1/dml-time-series-replication) evaluates the published specification. This application adapts the tuning, score aggregation and calendar rules for Greece.
 
 ![Main impulse responses](figures/main_irfs.png)
 

@@ -40,12 +40,21 @@ make_folds <- function(a,K=4L,method='rcf',extra=0L,seed=1947L) {
   }
   folds
 }
-lasso_path <- function(X,y,train,test,fractions) {
-  stopifnot(length(train)>=2,all(is.finite(y[train])),all(is.finite(X)),!any(train %in% test))
+# Separate the tuning and final designs. Each target shares only the
+# training-specific predictor scaling, never its response or penalty maximum.
+lasso_design <- function(X,train,test) {
+  stopifnot(length(train)>=2,all(is.finite(X)),!any(train %in% test))
   center <- colMeans(X[train,,drop=FALSE])
   Z <- sweep(X,2,center,'-')
   scale <- sqrt(colMeans(Z[train,,drop=FALSE]^2)); scale[scale<1e-10] <- 1
-  Z <- sweep(Z,2,scale,'/')
+  list(Z=sweep(Z,2,scale,'/'),train=train,test=test)
+}
+lasso_path <- function(X,y,train,test,fractions) {
+  fit_path(lasso_design(X,train,test),y,fractions)
+}
+fit_path <- function(design,y,fractions) {
+  Z <- design$Z; train <- design$train; test <- design$test
+  stopifnot(all(is.finite(y[train])))
   ym <- mean(y[train]); ys <- sqrt(mean((y[train]-ym)^2))
   if(ys<1e-12) return(matrix(ym,length(test),length(fractions)))
   yz <- (y[train]-ym)/ys
@@ -61,17 +70,19 @@ lasso_path <- function(X,y,train,test,fractions) {
 fit_fold <- function(a,f,metric='goldilocks') {
   fractions <- exp(seq(log(1e-4),0,length.out=100))
   chosen <- numeric(2); diagnostics <- vector('list',2)
+  tuning <- lasso_design(a$X,f$pre,f$val)
   for(j in 1:2) {
     target <- if(j==1) a$y0 else a$d
-    pred <- lasso_path(a$X,target,f$pre,f$val,fractions)
+    pred <- fit_path(tuning,target,fractions)
     rmse <- sqrt(colMeans((pred-target[f$val])^2))
     ix <- if(metric=='goldilocks') goldilocks(rmse) else which.min(rmse)
     chosen[j] <- fractions[ix]
     diagnostics[[j]] <- data.frame(fold=f$k,nuisance=c('outcome','treatment')[j],
       fraction=fractions,rmse=rmse,selected=seq_along(fractions)==ix)
   }
-  py <- lasso_path(a$X,a$y,f$aux,f$main,chosen[1])[,1]
-  pd <- lasso_path(a$X,a$d,f$aux,f$main,chosen[2])[,1]
+  final <- lasso_design(a$X,f$aux,f$main)
+  py <- fit_path(final,a$y,chosen[1])[,1]
+  pd <- fit_path(final,a$d,chosen[2])[,1]
   list(main=f$main,u=a$y[f$main]-py,v=a$d[f$main]-pd,
     profiles=do.call(rbind,diagnostics),py=py,pd=pd)
 }
